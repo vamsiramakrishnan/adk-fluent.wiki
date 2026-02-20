@@ -6,7 +6,7 @@ The expression graph is the product. ADK is the backend. The IR evolves with ADK
 
 ## 🚀 Quick Start
 
-\`\`\`python
+```python
 from adk_fluent import Agent
 from adk_fluent._routing import Route
 
@@ -23,7 +23,7 @@ pipeline = (
 )
 
 app = pipeline.to_app()
-\`\`\`
+```
 
 ## 📖 Key Concepts
 * [Architecture & Intermediate Representation (IR)](Architecture-and-IR)

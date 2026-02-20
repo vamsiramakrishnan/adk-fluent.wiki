@@ -6,9 +6,9 @@ When you write a fluent pipeline, you aren't directly constructing ADK agents. I
 
 ## The Compilation Pipeline
 
-\`\`\`
+```text
 [ Fluent Chain ]  ──to_ir()──>  [ Frozen Dataclass IR Tree ]  ──to_app()──>  [ Native ADK App ]
-\`\`\`
+```
 
 ## Why an IR?
 

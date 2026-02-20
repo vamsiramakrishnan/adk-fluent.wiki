@@ -6,20 +6,20 @@ In a multi-agent DAG, each agent has a different view of the world. ADK provides
 
 ## The Problem
 
-\`\`\`python
+```python
 pipeline = classifier.outputs("intent") >> booker.instruct("Intent is {intent}")
-\`\`\`
+```
 By default, ADK appends the classifier's text to the conversation history. But `booker` *also* injects `{intent}` into its instruction prompt. The LLM sees the data twice, causing prompt pollution.
 
 ## The Solution
 
 The `C` module defines exactly what conversation history is passed into the agent.
 
-\`\`\`python
+```python
 from adk_fluent import C
 
 booker.context(C.user_only())
-\`\`\`
+```
 
 ### Core Primitives
 
@@ -36,7 +36,7 @@ booker.context(C.user_only())
 
 ### Usage
 
-\`\`\`python
+```python
 pipeline = (
     C.capture("user_msg")
     >> Agent("classifier").outputs("intent")
@@ -46,5 +46,5 @@ pipeline = (
             .context(C.none())
     )
 )
-\`\`\`
+```
 In this pipeline, `booker` takes `C.none()` because it is injected perfectly with state data.

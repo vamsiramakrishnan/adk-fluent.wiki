@@ -15,7 +15,7 @@ The pipeline consists of three core Python scripts executed via `just`:
 
 ## Pipeline Architecture
 
-\`\`\`mermaid
+```mermaid
 graph TD
     A[installed google-adk] -->|scanner.py| B(manifest.json)
     B -->|seed_generator.py| C(seed.toml)
@@ -25,15 +25,15 @@ graph TD
     B -->|generator.py| F[src/adk_fluent/*.pyi]
     C -->|generator.py| F
     B -->|generator.py| G[tests/generated/*.py]
-\`\`\`
+```
 
 ## Running the Pipeline
 
 If you update the codegen logic, re-run the pipeline to see your changes:
 
-\`\`\`bash
+```bash
 just generate
 just typecheck
-\`\`\`
+```
 
 *Note: All generated files are `0o444` (read-only) to protect you from the "Codegen Trap" (where you accidentally edit a generated file and lose your work).*
