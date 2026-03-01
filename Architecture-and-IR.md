@@ -32,3 +32,4 @@ Every builder maps to an IR node type:
 | `race(a, b)` | `RaceNode` | `RaceAgent` (custom) |
 | `gate(pred)` | `GateNode` | `GateAgent` (custom) |
 | `Route(...)` | `RouteNode` | `_RouteAgent` (custom) |
+| `dispatch(a)` | `DispatchNode` | Background fire-and-forget |

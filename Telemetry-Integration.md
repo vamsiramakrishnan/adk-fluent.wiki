@@ -100,6 +100,44 @@ class TimingMiddleware:
         self.timings[agent.name] = elapsed
 ```
 
+## The M Module
+
+The `M` module provides fluent middleware composition:
+
+```python
+from adk_fluent import M
+
+# Compose middleware fluently
+stack = M.cost_tracker() + M.latency() + M.log()
+
+pipeline = (
+    Agent("a") >> Agent("b")
+).middleware(stack)
+```
+
+### Built-in M Factories
+
+| Factory | Description |
+|---------|-------------|
+| `M.cost_tracker()` | Track token usage and estimated cost |
+| `M.latency()` | Measure per-agent latency |
+| `M.log()` | Structured lifecycle logging |
+| `M.topology_log()` | Log agent topology traversal |
+| `M.when(predicate, middleware)` | Conditional middleware activation |
+| `M.retry(max_retries=3)` | Retry on transient failures |
+
+### Composition
+
+Middleware composes with `+`:
+
+```python
+# Production stack
+production = M.cost_tracker() + M.latency() + M.retry(max_retries=3)
+
+# Debug stack adds logging
+debug = production + M.log() + M.topology_log()
+```
+
 ## How Middleware Works
 
 When `.to_app()` is called:

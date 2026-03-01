@@ -23,7 +23,7 @@ agent = (
     Agent("helper", "gemini-2.5-flash")
     .instruct("You are a helpful assistant.")
     .describe("A general-purpose helper agent")
-    .outputs("response")
+    .writes("response")
     .tool(search_fn)
     .build()
 )
@@ -45,6 +45,17 @@ loop  = Loop("l").step(agent).max_iterations(3).build()                 # -> Loo
 ```
 
 Sub-builders passed to workflow builders (Pipeline, FanOut, Loop) are automatically built at `.build()` time, so you do not need to call `.build()` on each step individually.
+
+## `.ask()` -- One-Shot Execution
+
+`.ask()` handles Runner, Session, and cleanup internally. One line to run:
+
+```python
+response = Agent("helper", "gemini-2.5-flash").instruct("Help me.").ask("What is 2+2?")
+print(response)  # "4"
+```
+
+No need to call `.build()` first -- `.ask()` builds, executes, and returns the response text.
 
 ## `__getattr__` Forwarding
 
@@ -93,6 +104,37 @@ agent = (
     .validate()  # Raises ValueError if config is broken
     .build()
 )
+```
+
+## `.mock()` -- Deterministic Testing
+
+`.mock()` replaces LLM calls with canned responses for testing:
+
+```python
+agent = Agent("helper", "gemini-2.5-flash").instruct("Help.").mock("Mocked response")
+assert agent.ask("anything") == "Mocked response"
+```
+
+## `.test()` -- Smoke Testing
+
+`.test()` runs a quick validation that the agent builds correctly:
+
+```python
+Agent("helper", "gemini-2.5-flash").instruct("Help.").test()  # Validates build + basic execution
+```
+
+## `.native()` -- Post-Build Hook
+
+`.native()` registers a function that receives the built ADK object for direct modification:
+
+```python
+agent = (
+    Agent("helper", "gemini-2.5-flash")
+    .instruct("Help.")
+    .native(lambda a: setattr(a, 'custom_field', True))
+    .build()
+)
+assert agent.custom_field is True
 ```
 
 ## `.clone()` and `.with_()` -- Variants
@@ -245,13 +287,13 @@ All workflow builders (Pipeline, FanOut, Loop) accept both built ADK agents and 
 ### Pipeline (Sequential)
 
 ```python
-from adk_fluent import Pipeline, Agent
+from adk_fluent import Pipeline, Agent, C
 
 pipeline = (
     Pipeline("data_processing")
-    .step(Agent("extractor", "gemini-2.5-flash").instruct("Extract entities.").outputs("entities"))
+    .step(Agent("extractor", "gemini-2.5-flash").instruct("Extract entities.").writes("entities"))
     .step(Agent("enricher", "gemini-2.5-flash").instruct("Enrich {entities}.").tool(lookup_db))
-    .step(Agent("formatter", "gemini-2.5-flash").instruct("Format output.").history("none"))
+    .step(Agent("formatter", "gemini-2.5-flash").instruct("Format output.").context(C.none()))
     .build()
 )
 ```
@@ -268,8 +310,8 @@ from adk_fluent import FanOut, Agent
 
 fanout = (
     FanOut("research")
-    .branch(Agent("web", "gemini-2.5-flash").instruct("Search the web.").outputs("web_results"))
-    .branch(Agent("papers", "gemini-2.5-pro").instruct("Search academic papers.").outputs("paper_results"))
+    .branch(Agent("web", "gemini-2.5-flash").instruct("Search the web.").writes("web_results"))
+    .branch(Agent("papers", "gemini-2.5-pro").instruct("Search academic papers.").writes("paper_results"))
     .build()
 )
 ```
@@ -286,7 +328,7 @@ from adk_fluent import Loop, Agent
 
 loop = (
     Loop("quality_loop")
-    .step(Agent("writer", "gemini-2.5-flash").instruct("Write draft.").outputs("quality"))
+    .step(Agent("writer", "gemini-2.5-flash").instruct("Write draft.").writes("quality"))
     .step(Agent("reviewer", "gemini-2.5-flash").instruct("Review and score."))
     .max_iterations(5)
     .until(lambda s: s.get("quality") == "good")
@@ -314,20 +356,20 @@ researcher = (
     .instruct(Prompt().role("You are a research analyst.").task("Find relevant information."))
     .tool(search_tool)
     .before_model(log_fn)
-    .outputs("findings")
+    .writes("findings")
 )
 
 writer = (
     Agent("writer", "gemini-2.5-pro")
     .instruct("Write a report about {findings}.")
     .static("Company style guide: use formal tone, cite sources...")
-    .outputs("draft")
+    .writes("draft")
 )
 
 reviewer = (
     Agent("reviewer", "gemini-2.5-flash")
     .instruct("Score the draft 1-10 for quality.")
-    .outputs("quality_score")
+    .writes("quality_score")
 )
 
 # Compose with operators — each sub-expression is reusable

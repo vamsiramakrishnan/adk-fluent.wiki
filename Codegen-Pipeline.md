@@ -36,4 +36,4 @@ just generate
 just typecheck
 ```
 
-*Note: All generated files are `0o444` (read-only) to protect you from the "Codegen Trap" (where you accidentally edit a generated file and lose your work).*
+*Note: Run `just check-gen` to verify generated files are up-to-date. This regenerates and diffs against committed files -- if the diff is non-empty, the generated files need updating.*

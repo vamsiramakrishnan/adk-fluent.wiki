@@ -1,10 +1,12 @@
 ## Overview
+
 * [Home](Home)
 * [Getting Started](Getting-Started)
+* [Framework Comparison](Framework-Comparison)
 * [Cookbook Directory](Cookbook-Directory)
 
 ## Core Modules
-* [Architecture & IR](Architecture-and-IR)
+
 * [Expression Algebra](Expression-Algebra)
 * [Builder Mechanics](Builder-Mechanics)
 * [Context Engineering (C Module)](Context-Engineering-C-Module)
@@ -13,10 +15,13 @@
 * [Routing & Control](Routing-and-Control)
 
 ## Advanced
-* [Evaluation Harness](Evaluation-Harness)
+
+* [Middleware](Telemetry-Integration)
 * [Event Visibility](Event-Visibility)
-* [Telemetry Integration](Telemetry-Integration)
+* [Testing](Evaluation-Harness)
 
 ## Development
-* [Contributor Guide](Contributor-Guide)
+
+* [Architecture & IR](Architecture-and-IR)
 * [Codegen Pipeline](Codegen-Pipeline)
+* [Contributor Guide](Contributor-Guide)

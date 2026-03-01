@@ -2,6 +2,25 @@
 
 adk-fluent provides testing utilities for verifying agent pipelines without making LLM calls.
 
+## Quick Testing with `.mock()` and `.test()`
+
+The fastest way to test agents without LLM calls:
+
+```python
+from adk_fluent import Agent
+
+# .mock() replaces LLM responses with canned values
+agent = Agent("helper", "gemini-2.5-flash").instruct("Help.").mock("Mocked!")
+assert agent.ask("anything") == "Mocked!"
+
+# .test() validates that the agent builds and runs correctly
+Agent("helper", "gemini-2.5-flash").instruct("Help.").test()
+```
+
+These methods work on any builder -- Agent, Pipeline, FanOut, or Loop.
+
+---
+
 ## Mock Backend
 
 `mock_backend()` creates a backend that returns canned responses:

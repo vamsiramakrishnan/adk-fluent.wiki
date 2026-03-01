@@ -8,7 +8,7 @@ This repository relies heavily on code generation. If you're looking to modify t
 **Never manually edit files in `src/adk_fluent/` or `tests/generated/`.**
 These files are completely erased and rewritten every time `just generate` is run.
 
-To protect you from losing your work, the build script makes all generated files **read-only** (`chmod 0o444`). If your editor refuses to save your changes to `agent.py`, that means the system is working.
+To verify generated files are up-to-date, run `just check-gen`. This regenerates and diffs against committed files -- if the diff is non-empty, the generated files need updating.
 
 ## Adding a New Builder
 If a new agent type is added to `google-adk`, here is how you expose it in the fluent API:
@@ -36,6 +36,9 @@ If a new agent type is added to `google-adk`, here is how you expose it in the f
 
 4. **Verify**:
    Run `just test` to verify the generated test scaffold passes.
+
+5. **Full CI check**:
+   Run `just ci` to run the full local CI pipeline (preflight + check-gen + test).
 
 ## Adding a "Hand-Written" Feature
 If you need to add custom logic that isn't a direct 1:1 mapping to a Pydantic model (like the `C` module or the `S` module), you edit the `_` prefixed files in `src/adk_fluent/`.

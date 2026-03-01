@@ -1,33 +1,47 @@
-# 🌊 Welcome to adk-fluent
+# adk-fluent
 
-`adk-fluent` is a type-safe, fluent builder API for Google's Agent Development Kit (ADK). It lets you compose complex, multi-agent LLM systems with intuitive, chainable syntax, robust cross-channel contract checking, and intelligent code generation.
+A fluent builder API for Google's Agent Development Kit (ADK). Compose multi-agent systems with chainable syntax, operator algebra, and zero-cost abstractions.
 
-The expression graph is the product. ADK is the backend. The IR evolves with ADK automatically. Every cross-cutting concern — telemetry, evaluation, context — extends ADK's existing infrastructure rather than replacing it.
+## Quick Start
 
-## 🚀 Quick Start
+```python
+from adk_fluent import Agent
+
+# One line to create, one line to run
+agent = Agent("helper", "gemini-2.5-flash").instruct("You are a helpful assistant.")
+print(agent.ask("What is the capital of France?"))
+# => The capital of France is Paris.
+```
+
+For ADK integration, `.build()` returns native ADK objects:
 
 ```python
 from adk_fluent import Agent
 from adk_fluent._routing import Route
 
 pipeline = (
-    Agent("classifier")
-        .model("gemini-2.5-flash")
+    Agent("classifier", "gemini-2.5-flash")
         .instruct("Classify the user's intent.")
-        .outputs("intent")
+        .writes("intent")
     >> Route("intent").eq("booking",
-        Agent("booker")
-            .model("gemini-2.5-flash")
+        Agent("booker", "gemini-2.5-flash")
             .instruct("Help the user book.")
     )
-)
-
-app = pipeline.to_app()
+).build()
 ```
 
-## 📖 Key Concepts
-* [Architecture & Intermediate Representation (IR)](Architecture-and-IR)
+## Key Concepts
+
+* [Getting Started](Getting-Started)
+* [Expression Algebra](Expression-Algebra)
+* [Builder Mechanics](Builder-Mechanics)
 * [Context Engineering (C Module)](Context-Engineering-C-Module)
 * [State Transforms (S Module)](State-Transforms-(S-Module))
-* [Routing & Transfer Control](Routing-and-Control)
-* [Evaluation Harness](Evaluation-Harness)
+* [Routing & Control](Routing-and-Control)
+* [Framework Comparison](Framework-Comparison)
+
+## Resources
+
+* [Cookbook Directory](Cookbook-Directory) -- 66 executable examples
+* [API Reference](https://vamsiramakrishnan.github.io/adk-fluent/)
+* [GitHub Repository](https://github.com/vamsiramakrishnan/adk-fluent)

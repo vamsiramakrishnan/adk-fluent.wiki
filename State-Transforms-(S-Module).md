@@ -27,6 +27,8 @@ pipeline = (
 | `S.merge(*keys, into=)` | Combine keys             |
 | `S.transform(key, fn)`  | Map a single value       |
 | `S.compute(**fns)`      | Derive new keys          |
+| `S.set(**kw)`           | Set fixed values         |
+| `S.capture(key)`        | Bridge user input        |
 | `S.guard(pred)`         | Assert invariant         |
 | `S.log(*keys)`          | Debug-print              |
 
@@ -99,6 +101,36 @@ pipeline = agent >> S.compute(
     has_citations=lambda s: "cite" in s.get("text", "").lower()
 ) >> evaluator
 ```
+
+## `S.set(**values)`
+
+Set state keys to fixed values:
+
+```python
+# Set a flag before proceeding
+pipeline = agent >> S.set(status="reviewed", version=2) >> next_agent
+```
+
+## `S.capture(key)`
+
+Bridge the user's message into session state. This is essential for pipelines that need to reference the original input:
+
+```python
+from adk_fluent import S, Agent, C
+
+# Capture user message, then classify without seeing conversation history
+pipeline = (
+    S.capture("user_message")
+    >> Agent("classifier", "gemini-2.5-flash")
+        .instruct("Classify: {user_message}")
+        .context(C.none())
+        .writes("intent")
+    >> Agent("handler", "gemini-2.5-flash")
+        .instruct("Handle the {intent} request: {user_message}")
+)
+```
+
+`S.capture()` is a zero-cost workflow node -- it stores the user input into the specified state key without making an LLM call.
 
 ## `S.guard(pred)`
 
